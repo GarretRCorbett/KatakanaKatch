@@ -1,0 +1,25 @@
+[gd_resource type="Theme" load_steps=5 format=3 uid="uid://dt3ny1vnklaki"]
+
+[ext_resource type="FontFile" uid="uid://o1kg37csw0p3" path="res://fonts/Comfortaa-VariableFont_wght.ttf" id="1_qnv5y"]
+[ext_resource type="StyleBox" uid="uid://ppqcc1p4vrs0" path="res://themes/new_style_box_flat.tres" id="2_kwhvy"]
+[ext_resource type="StyleBox" uid="uid://do6eq57xwfgo4" path="res://themes/new_style_box_flat_hover.tres" id="3_bpa63"]
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_kwhvy"]
+bg_color = Color(0.647059, 0, 0.0784314, 1)
+corner_radius_top_left = 8
+corner_radius_top_right = 8
+corner_radius_bottom_right = 8
+corner_radius_bottom_left = 8
+expand_margin_left = 10.0
+expand_margin_top = 10.0
+expand_margin_right = 10.0
+expand_margin_bottom = 10.0
+
+[resource]
+Button/colors/font_color = Color(0.960784, 0.960784, 0.862745, 1)
+Button/font_sizes/font_size = 24
+Button/fonts/font = ExtResource("1_qnv5y")
+Button/styles/focus = ExtResource("2_kwhvy")
+Button/styles/hover = ExtResource("3_bpa63")
+Button/styles/normal = ExtResource("2_kwhvy")
+Button/styles/pressed = SubResource("StyleBoxFlat_kwhvy")

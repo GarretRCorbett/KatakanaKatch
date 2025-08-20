@@ -1,0 +1,37 @@
+# Godot 4+ specific ignores
+.godot/
+.import/
+.export/
+.cache/
+.godot/
+
+# Export presets and build artifacts (do not commit signed packages or keystores)
+export_presets.cfg
+android/
+*.apk
+*.aab
+*.apks
+*.xapk
+*.obb
+*.pck
+*.zip
+
+# Keystore / signing
+*.jks
+*.keystore
+
+# Mono / C# (if used)
+.mono/
+
+# Editor / OS files
+.vscode/
+.idea/
+*.suo
+*.user
+*.log
+.DS_Store
+Thumbs.db
+
+# Temporary files
+*.tmp
+*.tmp.*

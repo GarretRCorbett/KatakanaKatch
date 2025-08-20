@@ -1,0 +1,59 @@
+[gd_scene load_steps=6 format=3 uid="uid://8ryy2x72i0ot"]
+
+[ext_resource type="Script" uid="uid://dwjx7secuiiyn" path="res://scripts/main_menu.gd" id="1_l6cm7"]
+[ext_resource type="Texture2D" uid="uid://c24f2ia6fb3r1" path="res://assets/Leonardo_Phoenix_10_Mobile_game_background_Japanese_torii_gate_2.jpg" id="2_8ln24"]
+[ext_resource type="Theme" uid="uid://dt3ny1vnklaki" path="res://themes/button_theme.tres" id="2_ekxnf"]
+[ext_resource type="Texture2D" uid="uid://c6o3rpkkhoou0" path="res://assets/cherry_blossom_petal_32.png" id="3_8ln24"]
+[ext_resource type="Script" uid="uid://cesrrn7aa6msl" path="res://scripts/cherry_blossom_spawner.gd" id="4_rtw2f"]
+
+[node name="Control" type="Control"]
+layout_mode = 3
+anchors_preset = 0
+offset_right = 40.0
+offset_bottom = 40.0
+script = ExtResource("1_l6cm7")
+
+[node name="ColorRect" type="ColorRect" parent="."]
+custom_minimum_size = Vector2(540, 960)
+layout_mode = 2
+offset_top = 3.0
+offset_right = 540.0
+offset_bottom = 963.0
+color = Color(0.960784, 0.960784, 0.862745, 1)
+
+[node name="TextureRect" type="TextureRect" parent="."]
+layout_mode = 0
+offset_right = 540.0
+offset_bottom = 963.0
+texture = ExtResource("2_8ln24")
+expand_mode = 1
+
+[node name="CherryBlossomSpawner" type="Node2D" parent="."]
+script = ExtResource("4_rtw2f")
+petal_texture = ExtResource("3_8ln24")
+
+[node name="VBoxContainer" type="VBoxContainer" parent="."]
+layout_mode = 0
+offset_top = 627.0
+offset_right = 540.0
+offset_bottom = 963.0
+theme_override_constants/separation = 42
+alignment = 1
+
+[node name="StartGame" type="Button" parent="VBoxContainer"]
+layout_mode = 2
+size_flags_horizontal = 4
+theme = ExtResource("2_ekxnf")
+text = "Start Game"
+
+[node name="KatakanaReference" type="Button" parent="VBoxContainer"]
+layout_mode = 2
+size_flags_horizontal = 4
+theme = ExtResource("2_ekxnf")
+text = "Katakana Reference"
+
+[node name="Quit" type="Button" parent="VBoxContainer"]
+layout_mode = 2
+size_flags_horizontal = 4
+theme = ExtResource("2_ekxnf")
+text = "Quit"

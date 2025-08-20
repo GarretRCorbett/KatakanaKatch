@@ -1,0 +1,7 @@
+[gd_resource type="LabelSettings" format=3 uid="uid://0bsbsguuqmho"]
+
+[resource]
+font_size = 64
+font_color = Color(0.823529, 0, 0.109804, 1)
+shadow_size = 2
+shadow_color = Color(0.172549, 0.172549, 0.172549, 1)
