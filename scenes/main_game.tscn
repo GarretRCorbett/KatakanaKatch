@@ -1,15 +1,21 @@
-[gd_scene load_steps=12 format=3 uid="uid://bd5hdavplejnq"]
+[gd_scene load_steps=15 format=3 uid="uid://bd5hdavplejnq"]
 
 [ext_resource type="Script" uid="uid://fxhtivgycu38" path="res://scripts/katakana_spawner.gd" id="1_1oj5k"]
 [ext_resource type="Script" uid="uid://ccg752pd7kjmi" path="res://scripts/main_game.gd" id="1_ipu61"]
 [ext_resource type="Script" uid="uid://b1yb1xgokmfsv" path="res://scripts/collector.gd" id="2_0rdsr"]
-[ext_resource type="Texture2D" uid="uid://bl52rfqds5lu8" path="res://assets/collector/boxCrate.png" id="3_0rdsr"]
+[ext_resource type="Texture2D" uid="uid://b3gvmrg5l7xkv" path="res://assets/MainGameBackground.png" id="2_2l77h"]
+[ext_resource type="Texture2D" uid="uid://cfooekq4qt8df" path="res://assets/collector/collector_saisenbako_idle_256.png" id="5_2l77h"]
 [ext_resource type="LabelSettings" uid="uid://dw1ykb35yk37w" path="res://themes/gold_label_settings.tres" id="5_wi4c7"]
 [ext_resource type="LabelSettings" uid="uid://0bsbsguuqmho" path="res://themes/red_label_settings.tres" id="6_70vka"]
+[ext_resource type="Script" uid="uid://r0bcwmo75xw8" path="res://assets/collector/collector_display_controller.gd" id="6_nqdth"]
 [ext_resource type="Theme" uid="uid://dt3ny1vnklaki" path="res://themes/button_theme.tres" id="6_ygxny"]
+[ext_resource type="Script" uid="uid://dw55dbirtktks" path="res://scripts/systems/miss_zone.gd" id="7_70vka"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_ipu61"]
 size = Vector2(128, 128)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_0rdsr"]
+size = Vector2(571, 87.375)
 
 [sub_resource type="GDScript" id="GDScript_ipu61"]
 script/source = "extends Label
@@ -26,39 +32,60 @@ font_color = Color(0.823529, 0, 0.109804, 1)
 shadow_size = 2
 shadow_color = Color(0.172549, 0.172549, 0.172549, 1)
 
-[sub_resource type="RectangleShape2D" id="RectangleShape2D_0rdsr"]
-size = Vector2(571, 87.375)
-
 [node name="MainGame" type="Node2D"]
 script = ExtResource("1_ipu61")
 
-[node name="Background" type="ColorRect" parent="."]
-z_index = -1
+[node name="Background Layer" type="CanvasLayer" parent="."]
+layer = -10
+
+[node name="BackgroundImage" type="TextureRect" parent="Background Layer"]
 offset_right = 540.0
 offset_bottom = 960.0
-color = Color(0.960784, 0.960784, 0.862745, 1)
-metadata/_edit_use_anchors_ = true
+texture = ExtResource("2_2l77h")
+expand_mode = 1
 
-[node name="KatakanaSpawner" type="Node2D" parent="."]
+[node name="GameLayer" type="CanvasLayer" parent="."]
+layer = 0
+
+[node name="KatakanaSpawner" type="Node2D" parent="GameLayer"]
 script = ExtResource("1_1oj5k")
 
-[node name="Collector" type="Area2D" parent="."]
-z_index = 1
+[node name="Collector" type="Area2D" parent="GameLayer"]
 position = Vector2(251, 919)
 script = ExtResource("2_0rdsr")
 
-[node name="Sprite2D" type="Sprite2D" parent="Collector"]
-self_modulate = Color(0.545098, 0.270588, 0.0745098, 1)
-scale = Vector2(0.475, 0.5)
-texture = ExtResource("3_0rdsr")
+[node name="Sprite2D" type="Sprite2D" parent="GameLayer/Collector"]
+scale = Vector2(0.375, 0.395)
+texture = ExtResource("5_2l77h")
 region_rect = Rect2(35.2454, 627.199, 78.4608, 169.76)
+script = ExtResource("6_nqdth")
 
-[node name="CollisionShape2D" type="CollisionShape2D" parent="Collector"]
-modulate = Color(0.545098, 0.270588, 0.0745098, 1)
+[node name="CollisionShape2D" type="CollisionShape2D" parent="GameLayer/Collector"]
+position = Vector2(0, 6)
 scale = Vector2(0.475, 0.5)
 shape = SubResource("RectangleShape2D_ipu61")
 
-[node name="ScoreLabel" type="Label" parent="."]
+[node name="MissZone" type="Area2D" parent="GameLayer"]
+position = Vector2(0, 18)
+script = ExtResource("7_70vka")
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="GameLayer/MissZone"]
+position = Vector2(271, 1000)
+shape = SubResource("RectangleShape2D_0rdsr")
+
+[node name="UILayer" type="CanvasLayer" parent="."]
+layer = 10
+
+[node name="MainMenu" type="Button" parent="UILayer"]
+offset_left = 368.0
+offset_top = 32.0
+offset_right = 504.0
+offset_bottom = 104.0
+theme = ExtResource("6_ygxny")
+text = "Main 
+Menu"
+
+[node name="ScoreLabel" type="Label" parent="UILayer"]
 offset_left = 104.0
 offset_top = 97.0
 offset_right = 228.0
@@ -68,7 +95,7 @@ label_settings = ExtResource("5_wi4c7")
 script = SubResource("GDScript_ipu61")
 metadata/_edit_use_anchors_ = true
 
-[node name="LevelLabel" type="Label" parent="."]
+[node name="LevelLabel" type="Label" parent="UILayer"]
 offset_left = 80.0
 offset_top = 143.0
 offset_right = 240.0
@@ -76,7 +103,7 @@ offset_bottom = 188.0
 text = "Level: X"
 label_settings = SubResource("LabelSettings_2l77h")
 
-[node name="TargetLabel" type="Label" parent="."]
+[node name="TargetLabel" type="Label" parent="UILayer"]
 offset_left = 24.0
 offset_top = 8.0
 offset_right = 310.0
@@ -84,17 +111,10 @@ offset_bottom = 106.0
 text = "Catch: su"
 label_settings = ExtResource("6_70vka")
 
-[node name="CatchArea" type="Area2D" parent="."]
-
-[node name="CollisionShape2D" type="CollisionShape2D" parent="CatchArea"]
-position = Vector2(263, 984)
-shape = SubResource("RectangleShape2D_0rdsr")
-
-[node name="MainMenu" type="Button" parent="."]
-offset_left = 368.0
-offset_top = 32.0
-offset_right = 509.0
-offset_bottom = 120.0
-theme = ExtResource("6_ygxny")
-text = "Main 
-Menu"
+[node name="LivesLabel" type="Label" parent="UILayer"]
+offset_left = 372.0
+offset_top = 126.0
+offset_right = 508.0
+offset_bottom = 175.0
+text = "Lives: 3"
+label_settings = ExtResource("5_wi4c7")

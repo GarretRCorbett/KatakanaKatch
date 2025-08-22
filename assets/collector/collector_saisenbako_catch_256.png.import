@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://bnfr1r8vih1ku"
-path="res://.godot/imported/Leonardo_Phoenix_10_Mobile_game_background_Japanese_torii_gate_1.jpg-8f14a7bcc43cb3526acce9d9114ab3b4.ctex"
+uid="uid://byk0mnted4axr"
+path="res://.godot/imported/collector_saisenbako_catch_256.png-bc718e51e60988004395540f84e885d7.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/Leonardo_Phoenix_10_Mobile_game_background_Japanese_torii_gate_1.jpg"
-dest_files=["res://.godot/imported/Leonardo_Phoenix_10_Mobile_game_background_Japanese_torii_gate_1.jpg-8f14a7bcc43cb3526acce9d9114ab3b4.ctex"]
+source_file="res://assets/collector/collector_saisenbako_catch_256.png"
+dest_files=["res://.godot/imported/collector_saisenbako_catch_256.png-bc718e51e60988004395540f84e885d7.ctex"]
 
 [params]
 

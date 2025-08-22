@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://bbuf4baw4x476"
-path="res://.godot/imported/Lucid_Origin_Mobile_game_background_Japanese_torii_gate_in_the_2.jpg-ea8c90f9f0616172b16f3280ca98df1d.ctex"
+uid="uid://dj066r7hcvoty"
+path="res://.godot/imported/LostLevelBackground.png-7593be0c3af99adef8c4a3c97722b418.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/Lucid_Origin_Mobile_game_background_Japanese_torii_gate_in_the_2.jpg"
-dest_files=["res://.godot/imported/Lucid_Origin_Mobile_game_background_Japanese_torii_gate_in_the_2.jpg-ea8c90f9f0616172b16f3280ca98df1d.ctex"]
+source_file="res://assets/LostLevelBackground.png"
+dest_files=["res://.godot/imported/LostLevelBackground.png-7593be0c3af99adef8c4a3c97722b418.ctex"]
 
 [params]
 

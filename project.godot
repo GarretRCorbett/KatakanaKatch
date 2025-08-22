@@ -17,10 +17,10 @@ config/icon="res://icon.svg"
 
 [autoload]
 
-ColorManager="*res://scripts/color_manager.gd"
-KatakanaData="*res://scripts/katakana_data.gd"
-SaveManager="*res://scripts/save_manager.gd"
-ScoreManager="*res://scripts/score_manager.gd"
+ColorManager="*res://scripts/autoloads/color_manager.gd"
+KatakanaData="*res://scripts/autoloads/katakana_data.gd"
+SaveManager="*res://scripts/autoloads/save_manager.gd"
+ScoreManager="*res://scripts/autoloads/score_manager.gd"
 
 [display]
 

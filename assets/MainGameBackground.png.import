@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://c24f2ia6fb3r1"
-path="res://.godot/imported/Leonardo_Phoenix_10_Mobile_game_background_Japanese_torii_gate_2.jpg-f818cc3a5d2b2222bea3c501924d19c8.ctex"
+uid="uid://b3gvmrg5l7xkv"
+path="res://.godot/imported/MainGameBackground.png-891d1ff78ff44af8f56d9f35e3f6ccd8.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/Leonardo_Phoenix_10_Mobile_game_background_Japanese_torii_gate_2.jpg"
-dest_files=["res://.godot/imported/Leonardo_Phoenix_10_Mobile_game_background_Japanese_torii_gate_2.jpg-f818cc3a5d2b2222bea3c501924d19c8.ctex"]
+source_file="res://assets/MainGameBackground.png"
+dest_files=["res://.godot/imported/MainGameBackground.png-891d1ff78ff44af8f56d9f35e3f6ccd8.ctex"]
 
 [params]
 

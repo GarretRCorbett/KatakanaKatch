@@ -1,6 +1,11 @@
 extends Area2D  # Changed from CharacterBody2D
 
+@onready var spr: Sprite2D = $Sprite2D
+
+var _dbg_id := str(get_instance_id()).substr(-4) # Debug ID for logging
+
 const SPEED := 500.0
+
 var score := 0
 var target_character := ""
 
@@ -14,7 +19,11 @@ var _touch_active: bool = false
 # Points required to unlock the next level
 const POINTS_TO_UNLOCK := 10
 
+func _enter_tree() -> void:
+	print("[Collector-", _dbg_id, "] ENTER tree path=", get_path())
+
 func _ready():
+	print("[Collector-", _dbg_id, "] READY owner=", owner, " parent=", get_parent())
 	# Connect to area collision detection
 	body_entered.connect(_on_character_caught)
 	
@@ -25,7 +34,7 @@ func _ready():
 		
 		# Set the initial target display
 		target_character = spawner.current_target
-		var target_label = get_parent().get_node("TargetLabel")
+		var target_label = get_parent().get_parent().get_node("UILayer/TargetLabel")
 		if target_label:
 			target_label.text = "Catch: " + KatakanaData.get_romaji(spawner.current_target)
 			print("Initial target set to: ", KatakanaData.get_romaji(spawner.current_target))
@@ -34,13 +43,27 @@ func _ready():
 		print("Spawner not found!")
 	
 	# Set initial score display
-	var score_label = get_parent().get_node("ScoreLabel")
+	var score_label = get_parent().get_parent().get_node("UILayer/ScoreLabel")
 	if score_label:
 		score_label.text = "Score: 0"
 
 	# If ScoreManager autoload exists, connect to its signals and sync initial score
-	var sm = get_node_or_null("/root/ScoreManager")
+	var sm = ScoreManager
 	if sm:
+		# Listen for ScoreManager's authoritative target changes
+		if sm.has_signal("target_changed"):
+			sm.connect("target_changed", Callable(self, "_on_target_changed_from_sm"))
+			# initialize target display
+			if sm.has_method("current_target_glyph"):
+				var t = sm.current_target_glyph()
+				if t != "":
+					var romaji_init = ""
+					var kd2 = KatakanaData
+					if kd2 and kd2.has_method("get_romaji"):
+						romaji_init = kd2.get_romaji(t)
+					var target_label_init = get_parent().get_parent().get_node("UILayer/TargetLabel")
+					if target_label_init:
+						target_label_init.text = "Catch: " + romaji_init
 		if sm.has_signal("score_changed"):
 			sm.connect("score_changed", Callable(self, "_on_score_changed"))
 		if sm.has_signal("level_unlocked"):
@@ -57,21 +80,25 @@ func _ready():
 				score_label.text = "Score: %d" % sm.get_score()
 
 		# Show current level in LevelLabel if available
-		var level_label = get_parent().get_node_or_null("LevelLabel")
-		var kd = get_node_or_null("/root/KatakanaData")
+		var level_label = get_parent().get_parent().get_node("UILayer/LevelLabel")
+		var kd = KatakanaData
 		if level_label and kd:
 			level_label.text = "Level: %d" % kd.unlocked_levels
 		elif not level_label:
 			print("LevelLabel not found under MainGame. Add a Label node named 'LevelLabel' as a sibling of the collector to display current level.")
 
-	# Connect to catch area for missed characters
-	var catch_area = get_parent().get_node("CatchArea")
+	# Connect to catch area for missed characters (use get_node_or_null to avoid hard error)
+	var catch_area = get_parent().get_parent().get_node("GameLayer/MissZone")
 	if catch_area:
 		catch_area.body_entered.connect(_on_character_missed)
 		
 	
 
 func _physics_process(delta):
+	if !is_inside_tree():
+		return
+	if !_touch_active:
+		return
 	# If touch/mouse drag is active, move towards the touch target (local X)
 	if _touch_active:
 		var desired_x: float = clamp(_touch_target_x, 35.0, 505.0)
@@ -90,43 +117,39 @@ func _physics_process(delta):
 
 func _on_character_caught(body):
 	var caught_char = body.get_meta("katakana_char", "")
-	print("Caught: ", caught_char, ", Target is: ", target_character, ", Match: ", caught_char == target_character)
-	
-	if caught_char == target_character:
-		# Use central ScoreManager if available
-		var sm2 = get_node_or_null("/root/ScoreManager")
-		if sm2 and sm2.has_method("add_points"):
-			sm2.add_points(1)
-		else:
-			# Fallback to local score if ScoreManager isn't present
-			score += 1
-			print("Correct! Score: ", score)
+	var sm_local = ScoreManager
+	var cur_tgt: String = "(no sm)"
+	if sm_local != null:
+		cur_tgt = sm_local.current_target_glyph()
+	print("Caught: ", caught_char, ", ScoreManager target: ", cur_tgt)
 
-		# Tell spawner to pick a new target regardless
-		var spawner = get_parent().get_node("KatakanaSpawner")
-		if spawner:
-			spawner._set_new_target()
+	var sm = ScoreManager
+	if sm and sm.has_method("on_catch"):
+		sm.callv("on_catch", [caught_char])
+		if sm.has_method("current_lives"):
+			print("[Collector] after on_catch, ScoreManager lives=", sm.current_lives())
 	else:
-		score -= 1
-		print("Wrong! Score: ", score)
-		
-	# Update the score display (if no ScoreManager present)
-	var score_label = get_parent().get_node("ScoreLabel")
-	if score_label:
-		if get_node_or_null("/root/ScoreManager") == null:
-			score_label.text = "Score: " + str(score)
-	
+		# Fallback behavior: award point only for correct
+		if caught_char == target_character:
+			spr.show_catch()
+			score += 1
+		else:
+			spr.show_miss()
+			score -= 1
+
+	# free the caught character
 	body.queue_free()
 
 func _on_character_missed(body):
+	#spr.show_miss() 
 	print("Character missed: ", body.get_child(0).text)
 	body.queue_free()
 	
 func _on_target_changed(romaji):
-	var spawner = get_parent().get_node("KatakanaSpawner")
+	var spawner = get_parent().get_parent().get_node("GameLayer/KatakanaSpawner")
 	target_character = spawner.current_target
 	
-	var target_label = get_parent().get_node("TargetLabel")
+	var target_label = get_parent().get_parent().get_node("UILayer/TargetLabel")
 	if target_label:
 		target_label.text = "Catch: " + romaji
 		print("Target display updated to: ", romaji)
@@ -135,11 +158,19 @@ func _on_target_changed(romaji):
 		for child in get_parent().get_children():
 			print("  - ", child.name)
 
+func _on_target_changed_from_sm(romaji: String) -> void:
+	# Update UI from ScoreManager's authoritative event
+	var target_label = get_parent().get_parent().get_node("UILayer/TargetLabel")
+	if target_label:
+		target_label.text = "Catch: " + romaji
+		print("Target display updated from ScoreManager to: ", romaji)
+		print("Label text is now: ", target_label.text)
+
 func _on_score_changed(new_score):
-	var score_label = get_parent().get_node("ScoreLabel")
+	var score_label = get_parent().get_parent().get_node("UILayer/ScoreLabel")
 	if score_label:
 		# Show X/Y where Y is points_to_unlock from ScoreManager
-		var sm = get_node_or_null("/root/ScoreManager")
+		var sm = ScoreManager
 		var maxp = 10
 		if sm:
 			var v = sm.get("points_to_unlock")
@@ -148,13 +179,13 @@ func _on_score_changed(new_score):
 		score_label.text = "%d/%d" % [int(new_score), maxp]
 
 func _on_level_unlocked(new_level):
-	var level_label = get_parent().get_node("LevelLabel")
+	var level_label = get_parent().get_parent().get_node("UILayer/LevelLabel")
 	if level_label:
 		level_label.text = "Level: %d" % new_level
 	# Also update ScoreLabel max target if desired
-	var score_label = get_parent().get_node("ScoreLabel")
+	var score_label = get_parent().get_parent().get_node("UILayer/ScoreLabel")
 	if score_label:
-		var sm = get_node_or_null("/root/ScoreManager")
+		var sm = ScoreManager
 		if sm:
 			# keep current score but update displayed max
 			score_label.text = "%d/%d" % [sm.get_score(), sm.points_to_unlock]
@@ -171,7 +202,7 @@ func _screen_x_to_local_x(screen_x: float) -> float:
 		world_pos = cam.unproject_position(Vector2(screen_x, 0))
 	else:
 		world_pos = Vector2(screen_x, 0)
-	return get_parent().to_local(world_pos).x
+	return get_parent().get_parent().to_local(world_pos).x
 
 
 func _input(event: InputEvent) -> void:
@@ -215,3 +246,14 @@ func _input(event: InputEvent) -> void:
 		if _dragging and _touch_active:
 			_touch_target_x = _screen_x_to_local_x(mm.position.x)
 		
+
+func disarm() -> void:
+	print("[Collector-", _dbg_id, "] DISARM; touch_active->false; disable processing")
+	_touch_active = false
+	set_physics_process(false)
+	set_process_input(false)
+	set_process_unhandled_input(false)		
+
+func _exit_tree() -> void:
+	print("[Collector-", _dbg_id, "] EXIT tree")
+	disarm()
